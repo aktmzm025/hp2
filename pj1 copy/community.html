@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>커뮤니티 - River Dice</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <nav class="nav-center">
+                <a href="game-play.html">게임 플레이</a>
+                <a href="game-intro.html">게임 소개</a>
+                <a href="gallery.html">자료실</a>
+                <a href="index.html">
+                    <img src="img/KakaoTalk_20250724_174131534_01.png" alt="River Dice 홈페이지로 이동" class="logo">
+                </a>
+                <a href="community.html">커뮤니티</a>
+                <a href="customer-service.html">고객센터</a>
+                <a href="store.html">스토어</a>
+            </nav>
+            <div class="auth-links">
+                <a href="signup.html">회원가입</a>
+                <a href="login.html">로그인</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="text-center mb-4">
+            <h1>커뮤니티</h1>
+            <p class="text-secondary">River Dice 플레이어들과 소통하고 정보를 공유해보세요!</p>
+        </div>
+
+        <!-- 실시간 통계 -->
+        <div class="grid-4 mb-4" id="communityStats"></div>
+
+        <!-- 게시판 그리드 -->
+        <section class="mb-4">
+            <div class="grid-3" id="boardGrid"></div>
+        </section>
+
+        <!-- 인기 게시글 -->
+        <section class="card mb-4">
+            <h2 class="mb-3">🔥 인기 게시글</h2>
+            <div id="popularPosts"></div>
+            <button class="btn-secondary" onclick="loadMorePosts()" style="display: block; margin: 20px auto;">더 많은 게시글 보기</button>
+        </section>
+
+        <!-- 최근 게시글 -->
+        <section class="card mb-4">
+            <h2 class="mb-3">최근 게시글</h2>
+            <div id="recentPosts"></div>
+            <button class="btn-secondary" onclick="loadMoreRecent()" style="display: block; margin: 20px auto;">더 보기</button>
+        </section>
+
+        <!-- 글쓰기 버튼 -->
+        <div class="text-center">
+            <button class="btn-primary" onclick="openWriteModal()" style="padding: 15px 30px; border-radius: 25px; box-shadow: 0 5px 15px rgba(255,107,107,0.3);">
+                ✏️ 글쓰기
+            </button>
+        </div>
+    </main>
+
+    <!-- 랭킹 모달 -->
+    <div id="rankingModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>🏆 플레이어 랭킹</h2>
+            <div class="flex-center mb-3" style="gap: 10px;">
+                <button class="category-btn active" onclick="showRankingTab('weekly')">주간</button>
+                <button class="category-btn" onclick="showRankingTab('monthly')">월간</button>
+                <button class="category-btn" onclick="showRankingTab('all')">전체</button>
+            </div>
+            <div id="rankingList"></div>
+        </div>
+    </div>
+
+    <!-- 글쓰기 모달 -->
+    <div id="writeModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>새 글 작성</h2>
+            <form id="writeForm">
+                <div class="form-group">
+                    <label for="postCategory">카테고리</label>
+                    <select id="postCategory" required>
+                        <option value="">카테고리 선택</option>
+                        <option value="자유">자유</option>
+                        <option value="공략">공략</option>
+                        <option value="질문">질문</option>
+                        <option value="이벤트">이벤트</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="postTitle">제목</label>
+                    <input type="text" id="postTitle" placeholder="제목을 입력하세요" required>
+                </div>
+                <div class="form-group">
+                    <label for="postContent">내용</label>
+                    <textarea id="postContent" placeholder="내용을 입력하세요" rows="10" required></textarea>
+                </div>
+                <div class="flex" style="gap: 15px; justify-content: center; margin-top: 20px;">
+                    <button type="submit" class="btn-primary">게시하기</button>
+                    <button type="button" class="btn-secondary" onclick="Modal.close()">취소</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="common.js"></script>
+    <script>
+        // 커뮤니티 데이터
+        const communityData = {
+            stats: [
+                { label: '온라인 유저', value: 1247, icon: '👥' },
+                { label: '총 게시글', value: 12845, icon: '📝' },
+                { label: '총 댓글', value: 45123, icon: '💬' },
+                { label: '총 회원', value: 8956, icon: '🏆' }
+            ],
+            boards: [
+                { title: '🔥 자유게시판', desc: '자유롭게 이야기를 나누는 공간입니다', posts: 1234, comments: 5678, recent: '방금 전', link: 'game-detail.html' },
+                { title: '📋 공략게시판', desc: '게임 공략과 팁을 공유해보세요', posts: 567, comments: 2890, recent: '3분 전' },
+                { title: '❓ 질문게시판', desc: '궁금한 것이 있으면 언제든 물어보세요', posts: 890, comments: 3456, recent: '7분 전' },
+                { title: '🎉 이벤트 참여', desc: '다양한 이벤트에 참여해보세요', posts: 123, comments: 987, recent: '12분 전' },
+                { title: '🏆 랭킹', desc: '최고의 플레이어들을 확인해보세요', posts: '상위 100명', comments: '매일 업데이트', recent: '오늘 00시', action: 'showRanking' },
+                { title: '📸 스크린샷', desc: '멋진 게임 순간들을 공유해보세요', posts: 2345, comments: 12890, recent: '15분 전', link: 'gallery.html' }
+            ],
+            popularPosts: [
+                { category: '공략', title: 'River Dice 승률 90% 달성하는 비법!', author: '다이스마스터', date: '2025.01.30', views: 1234, likes: 89, hot: true },
+                { category: '질문', title: '초보자인데 어떻게 시작하면 좋을까요?', author: '신입게이머', date: '2025.01.30', views: 567, likes: 23 },
+                { category: '자유', title: '오늘 럭키세븐 5번 연속으로 나왔어요!', author: '행운의여신', date: '2025.01.30', views: 890, likes: 156 }
+            ],
+            recentPosts: [
+                { category: '자유', title: '초보자를 위한 River Dice 가이드', author: '게임마스터', date: '2025.01.30', views: 234, comments: 12 },
+                { category: '공략', title: '고급 전략: 확률 계산하기', author: '프로게이머', date: '2025.01.30', views: 567, comments: 34 },
+                { category: '질문', title: '게임 규칙 질문있어요', author: '새내기', date: '2025.01.30', views: 89, comments: 7 },
+                { category: '이벤트', title: '주간 이벤트 참여하고 보상 받자!', author: '이벤트매니저', date: '2025.01.29', views: 445, comments: 28 },
+                { category: '공략', title: '더블 확률을 높이는 방법', author: '확률전문가', date: '2025.01.29', views: 678, comments: 45 }
+            ]
+        };
+
+        // 커뮤니티 관리 클래스
+        class Community {
+            static init() {
+                this.renderStats();
+                this.renderBoards();
+                this.renderPosts();
+                this.bindEvents();
+                this.startStatsUpdate();
+            }
+
+            static renderStats() {
+                const container = Utils.$('#communityStats');
+                container.innerHTML = communityData.stats.map(stat => `
+                    <div class="card text-center">
+                        <div style="font-size: 28px; margin-bottom: 8px;">${stat.icon}</div>
+                        <div class="stat-number" style="font-size: 24px; font-weight: bold; color: var(--primary-color); margin-bottom: 5px;" data-target="${stat.value}">
+                            ${Utils.formatNumber(stat.value)}
+                        </div>
+                        <div class="text-secondary" style="font-size: 14px;">${stat.label}</div>
+                    </div>
+                `).join('');
+            }
+
+            static renderBoards() {
+                const container = Utils.$('#boardGrid');
+                container.innerHTML = communityData.boards.map(board => `
+                    <div class="card" style="cursor: pointer; transition: var(--transition);" onclick="Community.enterBoard('${board.title}', '${board.link || ''}', '${board.action || ''}')" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                        <h3 class="mb-2">${board.title}</h3>
+                        <p class="text-secondary mb-3" style="font-size: 14px;">${board.desc}</p>
+                        <div class="flex-between text-secondary mb-2" style="font-size: 14px;">
+                            <span>게시글: ${typeof board.posts === 'number' ? Utils.formatNumber(board.posts) : board.posts}</span>
+                            <span>댓글: ${typeof board.comments === 'number' ? Utils.formatNumber(board.comments) : board.comments}</span>
+                        </div>
+                        <div class="text-secondary mb-3" style="font-size: 12px; font-style: italic;">최근: ${board.recent}</div>
+                        <div class="btn-primary" style="text-align: center; padding: 8px; border-radius: 20px; font-size: 14px;">게시판 보기</div>
+                    </div>
+                `).join('');
+            }
+
+            static renderPosts() {
+                // 인기 게시글
+                const popularContainer = Utils.$('#popularPosts');
+                popularContainer.innerHTML = communityData.popularPosts.map(post => `
+                    <div class="post-item ${post.hot ? 'hot' : ''}" style="padding: 20px; border-bottom: 1px solid var(--border-color); cursor: pointer; transition: var(--transition);" onmouseover="this.style.background='var(--bg-light)'" onmouseout="this.style.background='transparent'">
+                        <div style="display: inline-block; background: var(--primary-color); color: white; padding: 4px 12px; border-radius: 12px; font-size: 12px; margin-bottom: 10px;">[${post.category}]</div>
+                        <div style="font-size: 18px; font-weight: 600; margin-bottom: 10px; color: var(--text-primary);">${post.title}</div>
+                        <div class="flex" style="gap: 15px; font-size: 14px; color: var(--text-secondary); flex-wrap: wrap;">
+                            <span>👤 ${post.author}</span>
+                            <span>📅 ${post.date}</span>
+                            <span>👁️ ${Utils.formatNumber(post.views)}</span>
+                            <span>👍 ${post.likes}</span>
+                        </div>
+                        ${post.hot ? '<div style="font-size: 14px; color: var(--accent-color); margin-top: 8px;">🔥 인기 게시글</div>' : ''}
+                    </div>
+                `).join('');
+
+                // 최근 게시글
+                const recentContainer = Utils.$('#recentPosts');
+                recentContainer.innerHTML = communityData.recentPosts.map(post => `
+                    <div class="post-item" style="padding: 15px; border-bottom: 1px solid var(--border-color); cursor: pointer; transition: var(--transition);" onmouseover="this.style.background='var(--bg-light)'" onmouseout="this.style.background='transparent'">
+                        <div style="display: inline-block; background: var(--primary-color); color: white; padding: 4px 12px; border-radius: 12px; font-size: 12px; margin-bottom: 8px;">[${post.category}]</div>
+                        <div style="font-size: 16px; font-weight: 500; margin-bottom: 8px; color: var(--text-primary);">${post.title}</div>
+                        <div class="flex" style="gap: 15px; font-size: 14px; color: var(--text-secondary); flex-wrap: wrap;">
+                            <span>👤 ${post.author}</span>
+                            <span>📅 ${post.date}</span>
+                            <span>👁️ ${Utils.formatNumber(post.views)}</span>
+                            <span>💬 ${post.comments}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            static bindEvents() {
+                // 글쓰기 폼 제출
+                Events.on(Utils.$('#writeForm'), 'submit', function(e) {
+                    e.preventDefault();
+                    Community.submitPost();
+                });
+            }
+
+            static enterBoard(title, link, action) {
+                if (action === 'showRanking') {
+                    Community.showRanking();
+                } else if (link) {
+                    location.href = link;
+                } else {
+                    Notification.info(`${title}로 이동합니다.`);
+                }
+            }
+
+            static showRanking() {
+                const rankings = {
+                    weekly: [
+                        { name: '주간왕', score: 8940, rank: 1 },
+                        { name: '위클리킹', score: 8120, rank: 2 },
+                        { name: '7일마스터', score: 7850, rank: 3 }
+                    ],
+                    monthly: [
+                        { name: '월간대왕', score: 25600, rank: 1 },
+                        { name: '먼슬리킹', score: 24100, rank: 2 },
+                        { name: '30일짱', score: 23400, rank: 3 }
+                    ],
+                    all: [
+                        { name: '다이스킹', score: 15840, rank: 1 },
+                        { name: '럭키세븐', score: 14250, rank: 2 },
+                        { name: '주사위마스터', score: 13890, rank: 3 }
+                    ]
+                };
+
+                this.updateRankingList(rankings.weekly);
+                Modal.open('rankingModal');
+            }
+
+            static updateRankingList(rankingData) {
+                const container = Utils.$('#rankingList');
+                container.innerHTML = rankingData.map((player, index) => {
+                    let rankDisplay = index === 0 ? '👑 1' : index === 1 ? '🥈 2' : index === 2 ? '🥉 3' : index + 1;
+                    return `
+                        <div class="flex-between" style="padding: 15px; margin-bottom: 10px; background: ${index < 3 ? 'linear-gradient(135deg, #ffd700, #ffed4e)' : 'var(--bg-light)'}; border-radius: 10px;">
+                            <div style="font-size: 20px; font-weight: bold; min-width: 60px;">${rankDisplay}</div>
+                            <div style="flex: 1; margin: 0 15px;">
+                                <div style="font-weight: 600; color: var(--text-primary);">${player.name}</div>
+                                <div style="font-size: 14px; color: var(--text-secondary);">점수: ${Utils.formatNumber(player.score)}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            static submitPost() {
+                const category = Utils.$('#postCategory').value;
+                const title = Utils.$('#postTitle').value;
+                const content = Utils.$('#postContent').value;
+                
+                if (!Form.validate(Utils.$('#writeForm'))) return;
+                
+                Loading.show('게시글 작성 중...');
+                
+                setTimeout(() => {
+                    Loading.hide();
+                    Notification.success('게시글이 성공적으로 작성되었습니다!');
+                    Modal.close();
+                    Form.reset(Utils.$('#writeForm'));
+                    
+                    // 새 게시글을 목록 맨 위에 추가
+                    this.addNewPost({ category, title, author: '현재사용자', date: new Date().toLocaleDateString('ko-KR') });
+                }, 1500);
+            }
+
+            static addNewPost(postData) {
+                const container = Utils.$('#recentPosts');
+                const newPost = document.createElement('div');
+                newPost.innerHTML = `
+                    <div class="post-item" style="padding: 15px; border-bottom: 1px solid var(--border-color); cursor: pointer; transition: var(--transition); animation: fadeIn 0.5s ease;" onmouseover="this.style.background='var(--bg-light)'" onmouseout="this.style.background='transparent'">
+                        <div style="display: inline-block; background: var(--success-color); color: white; padding: 4px 12px; border-radius: 12px; font-size: 12px; margin-bottom: 8px;">[${postData.category}] 🆕</div>
+                        <div style="font-size: 16px; font-weight: 500; margin-bottom: 8px; color: var(--text-primary);">${postData.title}</div>
+                        <div class="flex" style="gap: 15px; font-size: 14px; color: var(--text-secondary); flex-wrap: wrap;">
+                            <span>👤 ${postData.author}</span>
+                            <span>📅 ${postData.date}</span>
+                            <span>👁️ 0</span>
+                            <span>💬 0</span>
+                        </div>
+                    </div>
+                `;
+                container.insertBefore(newPost, container.firstChild);
+            }
+
+            static startStatsUpdate() {
+                setInterval(() => {
+                    const stats = Utils.$$('.stat-number');
+                    stats.forEach(stat => {
+                        const current = parseInt(stat.textContent.replace(/,/g, ''));
+                        const increment = Utils.random(1, 3);
+                        const newValue = current + increment;
+                        stat.textContent = Utils.formatNumber(newValue);
+                    });
+                }, 300000); // 5분마다 업데이트
+            }
+        }
+
+        // 글로벌 함수들
+        function openWriteModal() {
+            Modal.open('writeModal');
+        }
+
+        function showRankingTab(period) {
+            Utils.$$('.category-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const rankings = {
+                weekly: [{ name: '주간왕', score: 8940 }, { name: '위클리킹', score: 8120 }, { name: '7일마스터', score: 7850 }],
+                monthly: [{ name: '월간대왕', score: 25600 }, { name: '먼슬리킹', score: 24100 }, { name: '30일짱', score: 23400 }],
+                all: [{ name: '다이스킹', score: 15840 }, { name: '럭키세븐', score: 14250 }, { name: '주사위마스터', score: 13890 }]
+            };
+            
+            Community.updateRankingList(rankings[period]);
+        }
+
+        function loadMorePosts() {
+            const morePosts = [
+                { category: '공략', title: '주사위 던지는 최적의 각도는?', author: '물리학자', date: '2025.01.29', views: 334, likes: 28 },
+                { category: '자유', title: 'River Dice 1년 플레이 후기', author: '베테랑', date: '2025.01.29', views: 567, likes: 89 }
+            ];
+            
+            const container = Utils.$('#popularPosts');
+            morePosts.forEach(post => {
+                const postElement = document.createElement('div');
+                postElement.innerHTML = `
+                    <div class="post-item" style="padding: 20px; border-bottom: 1px solid var(--border-color); cursor: pointer; transition: var(--transition);" onmouseover="this.style.background='var(--bg-light)'" onmouseout="this.style.background='transparent'">
+                        <div style="display: inline-block; background: var(--primary-color); color: white; padding: 4px 12px; border-radius: 12px; font-size: 12px; margin-bottom: 10px;">[${post.category}]</div>
+                        <div style="font-size: 18px; font-weight: 600; margin-bottom: 10px; color: var(--text-primary);">${post.title}</div>
+                        <div class="flex" style="gap: 15px; font-size: 14px; color: var(--text-secondary); flex-wrap: wrap;">
+                            <span>👤 ${post.author}</span>
+                            <span>📅 ${post.date}</span>
+                            <span>👁️ ${Utils.formatNumber(post.views)}</span>
+                            <span>👍 ${post.likes}</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(postElement);
+            });
+            
+            event.target.style.display = 'none';
+        }
+
+        function loadMoreRecent() {
+            const moreRecent = [
+                { category: '질문', title: '멀티플레이어 모드는 언제 출시되나요?', author: '기대만땅', date: '2025.01.28', views: 123, comments: 15 },
+                { category: '자유', title: '오늘 하루 게임 결과 자랑', author: '행운아', date: '2025.01.28', views: 89, comments: 6 }
+            ];
+            
+            const container = Utils.$('#recentPosts');
+            moreRecent.forEach(post => {
+                const postElement = document.createElement('div');
+                postElement.innerHTML = `
+                    <div class="post-item" style="padding: 15px; border-bottom: 1px solid var(--border-color); cursor: pointer; transition: var(--transition);" onmouseover="this.style.background='var(--bg-light)'" onmouseout="this.style.background='transparent'">
+                        <div style="display: inline-block; background: var(--primary-color); color: white; padding: 4px 12px; border-radius: 12px; font-size: 12px; margin-bottom: 8px;">[${post.category}]</div>
+                        <div style="font-size: 16px; font-weight: 500; margin-bottom: 8px; color: var(--text-primary);">${post.title}</div>
+                        <div class="flex" style="gap: 15px; font-size: 14px; color: var(--text-secondary); flex-wrap: wrap;">
+                            <span>👤 ${post.author}</span>
+                            <span>📅 ${post.date}</span>
+                            <span>👁️ ${Utils.formatNumber(post.views)}</span>
+                            <span>💬 ${post.comments}</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(postElement);
+            });
+        }
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', () => Community.init());
+    </script>
+</body>
+</html>
